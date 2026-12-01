@@ -5,7 +5,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import * as Crypto from 'expo-crypto';
 import { formatIqd, palette, radii } from '@debt/shared';
-import { isPreviewMode, supabase } from '../../src/lib/supabase';
+import { supabase } from '../../src/lib/supabase';
 import { requestAndRegisterPushToken, syncGrantedPushToken } from '../../src/lib/notifications';
 import { LanguageControl } from '../../src/components/LanguageControl';
 
@@ -33,15 +33,7 @@ export default function CustomerHomeScreen() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    if (isPreviewMode) {
-      setLinks([{ id: '00000000-0000-4000-8000-000000000011', status: 'active', business_id: '00000000-0000-4000-8000-000000000001', business: { name: 'متجر التجربة' }, confirmed_balance_iqd: 45000 }]);
-      setTransactions([
-        { id: '00000000-0000-4000-8000-000000000021', kind: 'debt', amount_iqd: 45000, description: 'مشتريات تجريبية', status: 'pending', created_at: new Date().toISOString(), business_id: '00000000-0000-4000-8000-000000000001' },
-        { id: '00000000-0000-4000-8000-000000000022', kind: 'payment', amount_iqd: 10000, description: 'تسديد تجريبي', status: 'approved', created_at: new Date(Date.now() - 86_400_000).toISOString(), business_id: '00000000-0000-4000-8000-000000000001' },
-      ]);
-      setLoading(false);
-      return;
-    }
+
     // A merchant may also be a customer. Restrict this screen to links where the
     // signed-in user is the CUSTOMER, not every row their merchant RLS can read.
     const { data: userData, error: userError } = await supabase.auth.getUser();
@@ -80,10 +72,7 @@ export default function CustomerHomeScreen() {
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
   async function acceptLink(id: string) {
-    if (isPreviewMode) {
-      setLinks((current) => current.map((link) => link.id === id ? { ...link, status: 'active' } : link));
-      return;
-    }
+
     setBusyLinkId(id);
     const { error } = await supabase.rpc('accept_customer_link', { p_link_id: id });
     setBusyLinkId(null);
@@ -92,10 +81,7 @@ export default function CustomerHomeScreen() {
   }
 
   async function declineLink(id: string) {
-    if (isPreviewMode) {
-      setLinks((current) => current.filter((link) => link.id !== id));
-      return;
-    }
+
     setBusyLinkId(id);
     const { error } = await supabase.rpc('decline_customer_link', { p_link_id: id });
     setBusyLinkId(null);
@@ -111,10 +97,7 @@ export default function CustomerHomeScreen() {
   }
 
   async function respond(id: string, decision: 'approve' | 'dispute') {
-    if (isPreviewMode) {
-      setTransactions((current) => current.map((transaction) => transaction.id === id ? { ...transaction, status: decision === 'approve' ? 'approved' : 'disputed' } : transaction));
-      return;
-    }
+
     setBusyTransactionId(id);
     const previousAttempt = responseAttempts[id];
     const idempotencyKey = previousAttempt?.decision === decision ? previousAttempt.key : Crypto.randomUUID();

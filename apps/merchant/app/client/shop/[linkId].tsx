@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { formatIqd, palette, radii } from '@debt/shared';
-import { isPreviewMode, supabase } from '../../../src/lib/supabase';
+import { supabase } from '../../../src/lib/supabase';
 
 type ShopLink = {
   id: string;
@@ -50,32 +50,25 @@ export default function ShopStatementScreen() {
       return;
     }
     setLoading(true);
-    let signedInCustomerId: string | null = null;
-    if (!isPreviewMode) {
-      const { data: auth, error } = await supabase.auth.getUser();
-      if (error || !auth.user) {
-        setLink(null);
-        setBalance(null);
-        setTransactions([]);
-        setLoading(false);
-        return;
-      }
-      signedInCustomerId = auth.user.id;
-    }
-    if (isPreviewMode) {
-      setLink({ id: linkId, status: "active", credit_limit_iqd: 250000, business: { name: t("customer.shop") } });
-      setBalance({ confirmed_balance_iqd: 45000, pending_debt_iqd: 45000, credit_limit_iqd: 250000 });
-      setTransactions([{ id: "00000000-0000-4000-8000-000000000021", kind: "debt", amount_iqd: 45000, description: t("customer.debt"), status: "pending", created_at: new Date().toISOString(), due_at: null }]);
-      setHasMore(false);
-      setLoading(false);
+    const { data: auth, error: authError } = await supabase.auth.getUser();
+    if (authError || !auth.user) {
+      setLink(null); setBalance(null); setTransactions([]); setHasMore(false); setLoading(false);
       return;
     }
-    const [{ data: linkData, error: linkError }, { data: balanceData, error: balanceError }, { data: txData, error: txError }] = await Promise.all([
-      supabase.from('customer_links').select('id,status,credit_limit_iqd,business:businesses(name)').eq('id', linkId).eq('customer_user_id', signedInCustomerId!).maybeSingle(),
+    // Verify customer ownership before loading ledger data (dual-role users can
+    // otherwise read their merchant records under the shared RLS policy).
+    const { data: linkData, error: linkError } = await supabase.from('customer_links')
+      .select('id,status,credit_limit_iqd,business:businesses(name)')
+      .eq('id', linkId).eq('customer_user_id', auth.user.id).maybeSingle();
+    if (linkError || !linkData) {
+      if (linkError) Alert.alert(t('common.error'), linkError.message);
+      setLink(null); setBalance(null); setTransactions([]); setHasMore(false); setLoading(false);
+      return;
+    }
+    const [{ data: balanceData, error: balanceError }, { data: txData, error: txError }] = await Promise.all([
       supabase.rpc('get_customer_balance', { p_link_id: linkId }),
       supabase.from('ledger_transactions').select('id,kind,amount_iqd,description,status,created_at,due_at').eq('customer_link_id', linkId).order('created_at', { ascending: false }).range(0, PAGE_SIZE - 1),
     ]);
-    if (linkError) Alert.alert(t('common.error'), linkError.message);
     if (balanceError) Alert.alert(t('common.error'), balanceError.message);
     if (txError) Alert.alert(t('common.error'), txError.message);
     setLink((linkData ?? null) as ShopLink | null);
@@ -90,7 +83,7 @@ export default function ShopStatementScreen() {
   useEffect(() => { void load(); }, [load]);
 
   async function loadMore() {
-    if (!linkId || loadingMore || !hasMore) return;
+    if (!linkId || !link || link.id !== linkId || loadingMore || !hasMore) return;
     setLoadingMore(true);
     const start = transactions.length;
     const { data, error } = await supabase.from('ledger_transactions')

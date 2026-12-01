@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { palette, parseNonNegativeIqd, radii } from '@debt/shared';
-import { supabase } from '../src/lib/supabase';
+import { supabase, getOwnedBusiness } from '../src/lib/supabase';
 import { normalizeEmail } from '../src/lib/auth';
 import { shareCustomerInvitation } from '../src/lib/invitations';
 
@@ -45,7 +45,7 @@ export default function AddCustomerScreen() {
       Alert.alert(t('common.error'), error.message);
       return;
     }
-    const { data: business } = await supabase.from('businesses').select('name').maybeSingle();
+    const { data: business } = await getOwnedBusiness();
     const message = t('merchant.inviteShareMessage', { shop: business?.name ?? t('merchant.shopName') });
     try {
       await shareCustomerInvitation(t('merchant.inviteShareTitle'), message, typeof linkId === 'string' ? linkId : undefined);

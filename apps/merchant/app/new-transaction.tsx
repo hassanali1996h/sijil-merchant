@@ -5,7 +5,7 @@ import * as Crypto from 'expo-crypto';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { palette, parsePositiveIqd, radii } from '@debt/shared';
-import { supabase } from '../src/lib/supabase';
+import { supabase, getOwnedBusiness } from '../src/lib/supabase';
 
 type EntryKind = 'debt' | 'payment';
 type CustomerOption = { id: string; customer_display_name: string; credit_limit_iqd: number | string };
@@ -25,11 +25,14 @@ export default function NewTransactionScreen() {
 
   useEffect(() => {
     let alive = true;
-    void supabase.from('customer_links')
+    void getOwnedBusiness().then(async ({ data: ownedBusiness, error }) => {
+      if (error || !ownedBusiness) return { data: null, error };
+      return supabase.from('customer_links')
       .select('id,customer_display_name,credit_limit_iqd')
+      .eq('business_id', ownedBusiness.id)
       .eq('status', 'active')
-      .order('customer_display_name')
-      .then(({ data, error }) => {
+      .order('customer_display_name');
+    }).then(({ data, error }) => {
         if (!alive) return;
         if (error) Alert.alert(t('common.error'), error.message);
         const rows = (data ?? []) as CustomerOption[];

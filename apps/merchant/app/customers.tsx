@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { getMerchantAccessState, palette, radii } from '@debt/shared';
-import { supabase } from '../src/lib/supabase';
+import { supabase, getOwnedBusiness } from '../src/lib/supabase';
 
 type CustomerLink = { id: string; customer_display_name: string; customer_phone_e164: string | null; customer_email: string | null; credit_limit_iqd: number | string; status: string; created_at: string };
 const PAGE_SIZE = 30;
@@ -28,7 +28,7 @@ export default function MerchantCustomersScreen() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data: business, error: businessError } = await supabase.from('businesses').select('id').maybeSingle();
+    const { data: business, error: businessError } = await getOwnedBusiness();
     if (businessError || !business) {
       if (businessError) Alert.alert(t('common.error'), businessError.message);
       setCustomers([]);
@@ -82,7 +82,7 @@ export default function MerchantCustomersScreen() {
   async function loadMore() {
     if (loadingMore || !hasMore || appliedSearch) return;
     setLoadingMore(true);
-    const { data: business } = await supabase.from('businesses').select('id').maybeSingle();
+    const { data: business } = await getOwnedBusiness();
     if (!business) {
       setLoadingMore(false);
       return;

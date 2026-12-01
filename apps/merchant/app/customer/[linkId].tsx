@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { formatIqd, getMerchantAccessState, palette, parseNonNegativeIqd, radii, type MerchantAccessState } from '@debt/shared';
-import { supabase } from '../../src/lib/supabase';
+import { supabase, getOwnedBusiness } from '../../src/lib/supabase';
 import { shareCustomerInvitation } from '../../src/lib/invitations';
 
 type CustomerLink = { id: string; business_id: string; customer_display_name: string; customer_phone_e164: string | null; customer_email: string | null; credit_limit_iqd: number | string; status: string };
@@ -41,9 +41,16 @@ export default function MerchantCustomerScreen() {
       return;
     }
     setLoading(true);
+    const { data: ownedBusiness, error: ownershipError } = await getOwnedBusiness();
+    if (ownershipError || !ownedBusiness) {
+      setCustomer(null); setBalance(null); setTransactions([]); setAccess('read_only'); setLoading(false);
+      if (ownershipError) Alert.alert(t('common.error'), ownershipError.message);
+      return;
+    }
     const { data: linkData, error: linkError } = await supabase.from('customer_links')
       .select('id,business_id,customer_display_name,customer_email,customer_phone_e164,credit_limit_iqd,status')
       .eq('id', linkId)
+      .eq('business_id', ownedBusiness.id)
       .maybeSingle();
     if (linkError) Alert.alert(t('common.error'), linkError.message);
     const currentCustomer = (linkData ?? null) as CustomerLink | null;

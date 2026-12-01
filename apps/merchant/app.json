@@ -23,7 +23,7 @@
     "android": {
       "package": "com.debtledgeriq.sijil.merchant",
       "edgeToEdgeEnabled": true,
-      "versionCode": 4
+      "versionCode": 5
     },
     "experiments": {
       "typedRoutes": true
@@ -38,6 +38,7 @@
         "projectId": "7e4caf46-a57d-49f8-b799-15795682d309"
       }
     },
-    "owner": "hassanali22"
+    "owner": "hassanali22",
+    "icon": "./assets/sijil-icon.png"
   }
 }

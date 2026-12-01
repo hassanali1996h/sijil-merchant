@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { formatIqd, getMerchantAccessState, palette, radii, type MerchantAccessState } from '@debt/shared';
-import { isPreviewMode, supabase } from '../src/lib/supabase';
+import { supabase, getOwnedBusiness } from '../src/lib/supabase';
 import { registerMerchantDevice } from '../src/lib/device';
 import { requestAndRegisterPushToken, syncGrantedPushToken } from '../src/lib/notifications';
 import { LanguageControl } from '../src/components/LanguageControl';
@@ -50,21 +50,8 @@ export default function MerchantHomeScreen() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    if (isPreviewMode) {
-      setBusiness({ id: '00000000-0000-4000-8000-000000000001', name: 'متجر التجربة' });
-      setLinks([
-        { id: '00000000-0000-4000-8000-000000000011', customer_display_name: 'عميل تجريبي', customer_phone_e164: '+9647500000000', credit_limit_iqd: 250000, status: 'active', confirmed_balance_iqd: 45000 },
-        { id: '00000000-0000-4000-8000-000000000012', customer_display_name: 'طلب ربط جديد', customer_phone_e164: '+9647510000000', credit_limit_iqd: 100000, status: 'invited' },
-      ]);
-      setTransactions([{ id: '00000000-0000-4000-8000-000000000021', kind: 'debt', amount_iqd: 45000, status: 'pending', created_at: new Date().toISOString(), customer_link_id: '00000000-0000-4000-8000-000000000011' }]);
-      setPendingCount(1);
-      setAccess('trial');
-      setTrialEndsAt(new Date(Date.now() + 29 * 86_400_000).toISOString());
-      setPaidUntil(null);
-      setLoading(false);
-      return;
-    }
-    const { data: businessData, error: businessError } = await supabase.from('businesses').select('id,name').maybeSingle();
+
+    const { data: businessData, error: businessError } = await getOwnedBusiness();
     if (businessError) {
       Alert.alert(t('common.error'), businessError.message);
       setBusiness(null);
@@ -137,11 +124,7 @@ export default function MerchantHomeScreen() {
       Alert.alert(t('common.error'), t('merchant.shopName'));
       return;
     }
-    if (isPreviewMode) {
-      setBusiness({ id: '00000000-0000-4000-8000-000000000001', name: businessName.trim() });
-      setBusinessName('');
-      return;
-    }
+
     setSavingBusiness(true);
     const { error } = await supabase.rpc('create_business', { p_name: businessName.trim() });
     setSavingBusiness(false);

@@ -4,15 +4,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { palette, radii } from '@debt/shared';
-import { isPreviewMode, supabase } from '../src/lib/supabase';
+import { supabase } from '../src/lib/supabase';
 import { LanguageControl } from '../src/components/LanguageControl';
 
 export default function ChooseRoleScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const [checking, setChecking] = useState(!isPreviewMode);
+  const [checking, setChecking] = useState(true);
   useEffect(() => {
-    if (isPreviewMode) return;
+
     let active = true;
     void supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return;
