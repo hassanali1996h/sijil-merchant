@@ -23,7 +23,8 @@
     "android": {
       "package": "com.debtledgeriq.sijil.merchant",
       "edgeToEdgeEnabled": true,
-      "versionCode": 5
+      "versionCode": 5,
+      "softwareKeyboardLayoutMode": "resize"
     },
     "experiments": {
       "typedRoutes": true

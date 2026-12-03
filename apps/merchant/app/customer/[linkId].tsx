@@ -1,5 +1,6 @@
+import { KeyboardAwareScrollView, KeyboardAwareTextInput as TextInput } from '../../src/components/KeyboardAwareForm';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -143,7 +144,7 @@ export default function MerchantCustomerScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <Stack.Screen options={{ title: customer.customer_display_name, headerShown: false }} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <KeyboardAwareScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.topbar}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => router.back()} style={styles.backButton}><Text style={styles.backText}>‹</Text></Pressable>
           <View style={styles.topbarCopy}><Text style={styles.kicker}>{t('merchant.customers')}</Text><Text numberOfLines={1} style={styles.topbarTitle}>{customer.customer_display_name}</Text></View>
@@ -205,7 +206,7 @@ export default function MerchantCustomerScreen() {
 
         {hasMore && <Pressable disabled={loadingMore} onPress={() => void loadMore()} style={styles.moreButton}>{loadingMore ? <ActivityIndicator color={palette.primary} /> : <Text style={styles.moreButtonText}>{t('customer.loadMore')}</Text>}</Pressable>}
         {access === 'read_only' && <Text style={styles.readOnlyNote}>{t('merchant.readOnlyAccess')}</Text>}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }
