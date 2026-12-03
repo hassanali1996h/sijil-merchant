@@ -1,5 +1,6 @@
+import { KeyboardAwareScrollView, KeyboardAwareTextInput as TextInput } from '../src/components/KeyboardAwareForm';
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -78,8 +79,7 @@ export default function SignInScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <KeyboardAwareScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.topRow}>
             <Pressable accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} style={styles.back}>
               <Text style={styles.backText}>‹</Text>
@@ -149,15 +149,13 @@ export default function SignInScreen() {
             </>
           )}
           <Text style={styles.privacy}>{t('merged.customerFree')}</Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.background },
-  flex: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: 24, paddingBottom: 36, gap: 13 },
   topRow: { minHeight: 70, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   back: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.surface, justifyContent: 'center', alignItems: 'center' },

@@ -1,5 +1,6 @@
+import { KeyboardAwareScrollView, KeyboardAwareTextInput as TextInput } from '../src/components/KeyboardAwareForm';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Crypto from 'expo-crypto';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -77,8 +78,7 @@ export default function NewTransactionScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <Stack.Screen options={{ title: t('merchant.entryTitle'), headerShown: false }} />
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <KeyboardAwareScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.header}>
             <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => router.back()} style={styles.backButton}>
               <Text style={styles.backText}>‹</Text>
@@ -163,15 +163,13 @@ export default function NewTransactionScreen() {
           >
             {busy ? <ActivityIndicator color={palette.white} /> : <Text style={styles.submitText}>{t('merchant.sendForApproval')}</Text>}
           </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.background },
-  flex: { flex: 1 },
   content: { flexGrow: 1, padding: 22, paddingBottom: 30, gap: 23 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   backButton: { width: 44, height: 44, borderRadius: 15, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.line, alignItems: 'center', justifyContent: 'center' },

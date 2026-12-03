@@ -1,5 +1,6 @@
+import { KeyboardAwareScrollView, KeyboardAwareTextInput as TextInput } from '../src/components/KeyboardAwareForm';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -153,7 +154,7 @@ export default function MerchantHomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <KeyboardAwareScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.topbar}>
           <View style={styles.brand}>
             <View style={styles.brandMark}><View style={styles.brandMarkInner} /></View>
@@ -319,7 +320,7 @@ export default function MerchantHomeScreen() {
             <Text style={styles.footerNote}>{t('merchant.shellNote')}</Text>
           </>
         )}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }
