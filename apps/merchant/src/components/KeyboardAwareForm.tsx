@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, ScrollView, TextInput, View } from 'react-native';
+import type { ComponentRef } from 'react';
 import type { KeyboardEvent, ScrollViewProps, TextInputProps } from 'react-native';
 
-type FocusHandler = (input: TextInput, focused: boolean) => void;
+type InputInstance = ComponentRef<typeof TextInput>;
+type FocusHandler = (input: InputInstance, focused: boolean) => void;
 const FormFocus = createContext<FocusHandler | null>(null);
 const FIELD_GAP = 20;
 
@@ -26,10 +28,10 @@ export function focusedFieldOffset(offset: number, top: number, bottom: number, 
 // A bounded scroll viewport, shared by every screen with editable fields.
 // Measures actual window coordinates to also handle Android edge-to-edge.
 export function KeyboardAwareScrollView({ style, onScroll, onLayout, children, ...props }: ScrollViewProps) {
-  const frame = useRef<View>(null);
-  const viewport = useRef<View>(null);
-  const scroll = useRef<ScrollView>(null);
-  const focused = useRef<TextInput | null>(null);
+  const frame = useRef<ComponentRef<typeof View>>(null);
+  const viewport = useRef<ComponentRef<typeof View>>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const focused = useRef<InputInstance | null>(null);
   const keyboardTop = useRef<number | null>(null);
   const offset = useRef(0);
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -134,7 +136,7 @@ export function KeyboardAwareScrollView({ style, onScroll, onLayout, children, .
 }
 
 export function KeyboardAwareTextInput({ onFocus, onBlur, ...props }: TextInputProps) {
-  const input = useRef<TextInput>(null);
+  const input = useRef<InputInstance>(null);
   const handleFocus = useContext(FormFocus);
   return (
     <TextInput
